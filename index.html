@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TraNeRF: Fast Transmittance-Based Rendering of Neural Radiance Fields</title>
+  <meta name="description" content="TraNeRF accelerates radiance field rendering by locating contributing ray intervals from transmittance, using a learned integral of density.">
+  <meta property="og:title" content="TraNeRF: Fast Transmittance-Based Rendering of Neural Radiance Fields">
+  <!-- Link preview: add a 1200x630 image, then uncomment and use its full https URL.
+  <meta property="og:image" content="https://USERNAME.github.io/static/images/social_preview.jpg"> -->
+  <meta name="twitter:card" content="summary_large_image">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+  <script>window.MathJax = { tex: { inlineMath: [['$', '$']] } };</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script defer src="static/js/main.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>TraNeRF: Fast Transmittance-Based Rendering<br>of Neural Radiance Fields</h1>
+    <!-- NOTE: the paper is currently an anonymous submission; check the venue's policy before publishing names. -->
+    <div class="authors">
+      <a href="#">Mohammad Ali Moghimi</a>
+      <a href="#">Mostafa Tavassolipour</a>
+      <a href="#">Reshad Hosseini</a>
+    </div>
+    <div class="affil">University of Tehran</div>
+    <div class="links">
+      <!-- Remove class="off" and set href when each link exists. -->
+      <a class="off" href="#">Paper</a>
+      <a class="off" href="#">arXiv</a>
+      <a class="off" href="#">Code</a>
+    </div>
+  </div>
+</header>
+
+<!-- Video carousel. Put the files in static/videos/ as {giraffe,painter,flower}_{occ,prop,ours}.mp4 -->
+<section class="top-vids">
+  <div class="wrap">
+    <div class="carousel" id="carousel">
+      <button class="arrow prev" type="button" aria-label="Previous scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="arrow next" type="button" aria-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <!-- Giraffe: speed-up vs Occupancy Grid 3.07x, vs Proposal Sampling 2.16x. -->
+      <div class="slide" data-name="Giraffe" style="--ratio:4/3">
+        <div class="vids">
+          <div>
+            <video data-src="static/videos/giraffe_occ.mp4" muted loop playsinline preload="none" aria-label="Giraffe scene, Occupancy Grid"></video>
+            <div class="cap">Occupancy Grid</div>
+          </div>
+          <div>
+            <video data-src="static/videos/giraffe_prop.mp4" muted loop playsinline preload="none" aria-label="Giraffe scene, Proposal Sampling"></video>
+            <div class="cap">Proposal Sampling</div>
+          </div>
+          <div>
+            <video data-src="static/videos/giraffe_ours.mp4" muted loop playsinline preload="none" aria-label="Giraffe scene, TraNeRF-Prop (ours)"></video>
+            <div class="cap"><b>TraNeRF-Prop (ours)</b></div>
+          </div>
+        </div>
+        <p class="speedup">Giraffe (Instant-NGP): <b>TraNeRF-Prop (ours)</b> renders <b>3.07&times; faster</b> than Occupancy Grid and <b>2.16&times; faster</b> than Proposal Sampling.</p>
+      </div>
+      <!-- Painter: speed-up vs Occupancy Grid 2.01x, vs Proposal Sampling 2.76x. -->
+      <div class="slide" data-name="Painter" style="--ratio:1024/544" hidden>
+        <div class="vids">
+          <div>
+            <video data-src="static/videos/painter_occ.mp4" muted loop playsinline preload="none" aria-label="Painter scene, Occupancy Grid"></video>
+            <div class="cap">Occupancy Grid</div>
+          </div>
+          <div>
+            <video data-src="static/videos/painter_prop.mp4" muted loop playsinline preload="none" aria-label="Painter scene, Proposal Sampling"></video>
+            <div class="cap">Proposal Sampling</div>
+          </div>
+          <div>
+            <video data-src="static/videos/painter_ours.mp4" muted loop playsinline preload="none" aria-label="Painter scene, TraNeRF-Prop (ours)"></video>
+            <div class="cap"><b>TraNeRF-Prop (ours)</b></div>
+          </div>
+        </div>
+        <p class="speedup">Painter (K-Planes): <b>TraNeRF-Prop (ours)</b> renders <b>2.01&times; faster</b> than Occupancy Grid and <b>2.76&times; faster</b> than Proposal Sampling.</p>
+      </div>
+      <!-- Flower: speed-up vs Occupancy Grid 1.91x, vs Proposal Sampling 2.02x. -->
+      <div class="slide" data-name="Flower" style="--ratio:4/3" hidden>
+        <div class="vids">
+          <div>
+            <video data-src="static/videos/flower_occ.mp4" muted loop playsinline preload="none" aria-label="Flower scene, Occupancy Grid"></video>
+            <div class="cap">Occupancy Grid</div>
+          </div>
+          <div>
+            <video data-src="static/videos/flower_prop.mp4" muted loop playsinline preload="none" aria-label="Flower scene, Proposal Sampling"></video>
+            <div class="cap">Proposal Sampling</div>
+          </div>
+          <div>
+            <video data-src="static/videos/flower_ours.mp4" muted loop playsinline preload="none" aria-label="Flower scene, TraNeRF-Prop (ours)"></video>
+            <div class="cap"><b>TraNeRF-Prop (ours)</b></div>
+          </div>
+        </div>
+        <p class="speedup">Flower (Instant-NGP): <b>TraNeRF-Prop (ours)</b> renders <b>1.91&times; faster</b> than Occupancy Grid and <b>2.02&times; faster</b> than Proposal Sampling.</p>
+      </div>
+      <div class="dots"></div>
+    </div>
+  </div>
+</section>
+
+<section class="abstract">
+  <div class="wrap">
+    <h2>Abstract</h2>
+    <div class="abs-grid">
+      <p class="justify">Neural Radiance Fields (NeRFs) enable high-quality novel view synthesis but require hundreds of samples per pixel, making rendering computationally expensive. In this paper, we present TraNeRF, a novel method that accelerates rendering by drastically reducing the number of samples per ray. Our approach builds on the observation that the contribution of a ray segment to the final colour is determined by the difference in transmittance between its endpoints. This allows us to efficiently locate contributing intervals using a binary search-like sampling strategy that recursively subdivides the ray, evaluating transmittance at endpoints and skipping intervals with negligible transmittance variation. To make transmittance evaluation computationally efficient, we represent density as the derivative of a learnable representation. By the fundamental theorem of calculus, this allows the transmittance of any point along a ray to be computed with only two representation evaluations. We first validate TraNeRF as a standalone scene representation, where it renders 10&times; faster than NeRF with roughly half as many parameters, at some cost in image quality. We then use TraNeRF as a proposal representation in existing proposal sampling pipelines, where it consistently reduces rendering time relative to occupancy grid and standard proposal sampling while achieving comparable or better rendering quality in most cases.</p>
+      <figure>
+        <img src="static/images/fig1_teaser.webp" width="1441" height="1290" alt="Transmittance along a ray crossing a chair">
+        <figcaption>Transmittance along a ray stays constant in empty and occluded space. One evaluation at the midpoint shows that the second half of the ray contributes nothing and can be skipped; the other half is refined recursively.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap text">
+    <h2>Method</h2>
+    <p class="justify">
+      The contribution of the $i$-th ray interval to the pixel colour is exactly the drop in transmittance across it:
+    </p>
+    <div class="eq">$$w_i = \int_{t_i}^{t_{i+1}} T(t)\,\sigma(\mathbf{r}(t))\,dt = T(t_i) - T(t_{i+1}).$$</div>
+
+    <h3>Bisecting interval refinement</h3>
+    <p class="justify">
+      Starting from the whole ray, we evaluate transmittance at interval endpoints and split an interval in two only if transmittance changes by more than a threshold $\varepsilon$. Empty and occluded space is skipped after a handful of evaluations.
+    </p>
+    <figure class="fig2">
+      <img src="static/images/fig2_bisecting.svg" width="512" height="328" loading="lazy" alt="Bisecting interval refinement along a ray">
+      <figcaption>Green circles are sample locations and numbers give the evaluation order. Blue regions are the final contributing intervals.</figcaption>
+    </figure>
+
+    <h3>Learning the integral of density</h3>
+    <p class="justify">
+      To make transmittance cheap to evaluate, we represent density as the derivative of a learnable representation. Specifically, $I(t)$ models the integral of density along the ray, so that, by the fundamental theorem of calculus, the transmittance at any point follows from only two evaluations of $I$:
+    </p>
+    <div class="eq">$$T(t) = \exp\big(-(I(t) - I(t_n))\big).$$</div>
+    <p class="justify">
+      During training, the density of each interval is taken to be its average over that interval, shown in (c) below.
+    </p>
+    <figure>
+      <img src="static/images/fig3_integration.svg" width="1066" height="380" loading="lazy" alt="Three ways to obtain density from the integral representation: analytical derivative, numerical derivative, and interval average">
+      <figcaption>(a) AutoInt differentiates $I(t)$ at one point per interval. (b) A numerical derivative needs two evaluations per interval. (c) Our interval average needs about one evaluation per interval.</figcaption>
+    </figure>
+    <p class="justify">
+      Compared with (a) and (b), the interval average needs only $N{+}1$ evaluations for $N$ intervals, avoids back-propagating through the gradient, and gives a lower-variance density estimate. On the Lego scene it matches or exceeds their quality, while training with roughly half the memory and about a third less time.
+    </p>
+    <p class="justify">
+      Because the formulation never requires an analytical derivative, it also extends to representations whose derivatives are intractable or only piecewise defined, such as the hybrid and explicit representations (e.g., Instant-NGP and K-Planes).
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap text">
+    <h2>Results</h2>
+    <p class="justify">
+      TraNeRF is most useful as a drop-in proposal representation (TraNeRF-Prop). With Instant-NGP and K-Planes as backbones, it achieves the lowest average render time on every static dataset we evaluated. It is more than 2&times; faster than Proposal Sampling, and up to 3.5&times; faster with K-Planes, while delivering comparable or better rendering quality in most cases.
+    </p>
+
+    <h3>Sampling methods compared</h3>
+    <div class="cmp-ui">
+      <span class="seg"><button type="button" data-scene="garden" aria-pressed="true">Garden</button><button type="button" data-scene="vespa" aria-pressed="false">Vespa</button><button type="button" data-scene="counter" aria-pressed="false">Counter</button></span>
+      <label>Left <select id="selL"><option value="occ">Occupancy Grid</option><option value="prop">Proposal Sampling</option><option value="gt">Ground Truth</option><option value="ours">TraNeRF-Prop (ours)</option></select></label>
+      <label>Right <select id="selR"><option value="ours">TraNeRF-Prop (ours)</option><option value="gt">Ground Truth</option><option value="prop">Proposal Sampling</option><option value="occ">Occupancy Grid</option></select></label>
+      <label><input type="checkbox" id="mag" checked> Magnifier</label>
+    </div>
+    <!-- Images: static/images/{garden,counter,vespa}_{gt,ours,prop,occ}.webp (same view and size within a scene) -->
+    <div class="wipe" id="wipe">
+      <img class="under-img" alt="">
+      <div class="top"><img alt=""></div>
+      <span class="tag l"></span><span class="tag r"></span>
+      <div class="bar"></div>
+    </div>
+    <p class="hint">Move the cursor over the image to slide the divider. A round 3&times; magnifier follows the cursor (untick Magnifier to hide it).</p>
+
+    <h3>Robustness to undersampling</h3>
+    <p class="justify">Proposal Sampling queries density at discrete locations, so thin structures can fall between samples. TraNeRF-Prop evaluates the integral of density at interval endpoints and therefore captures everything inside an interval. Reduce the number of samples below to see the difference.</p>
+    <!-- Images: static/images/trex_{prop,ours}_{1..4}.webp (1 = most samples) -->
+    <div class="wipe sq" id="wipe2">
+      <img class="under-img" alt="">
+      <div class="top"><img alt=""></div>
+      <span class="tag l"></span><span class="tag r"></span>
+      <div class="bar"></div>
+    </div>
+    <div class="samples">
+      <input id="under-range" type="range" min="1" max="4" step="1" value="3" aria-label="Sampling level, from more samples to fewer">
+      <div class="ends"><span>more samples</span><span>fewer samples</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap text">
+    <h2>BibTeX</h2>
+<pre>Coming soon.</pre>
+<!-- To publish the citation: delete the line above and this comment's opening and closing markers.
+<pre>@article{moghimi2027tranerf,
+  title   = {{TraNeRF}: Fast Transmittance-Based Rendering of Neural Radiance Fields},
+  author  = {Moghimi, Mohammad Ali and Tavassolipour, Mostafa and Hosseini, Reshad},
+  journal = {Computer Graphics Forum},
+  year    = {2027}
+}</pre>
+-->
+  </div>
+</section>
+
+<footer>
+  <div class="wrap text">
+    <p>This page follows the layout of the <a href="https://nerfies.github.io">Nerfies</a> project page (<a href="https://github.com/nerfies/nerfies.github.io">source</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</p>
+  </div>
+</footer>
+
+<script data-goatcounter="https://tranerf.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
